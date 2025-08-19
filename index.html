@@ -1,0 +1,746 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Imersão: Segurança e Saúde no Trabalho</title>
+<meta name="description" content="Imersão interativa com EPIs, avatares, ambientes, quiz, NRs, saúde mental e dicas culturais.">
+<style>
+  :root{
+    --text:#eef5ff; --muted:#b8c7de;
+    --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444; --info:#22d3ee; --violet:#8b5cf6;
+    --card:rgba(255,255,255,.06); --card-b:rgba(255,255,255,.12);
+    --r:18px; --shadow:0 10px 28px rgba(0,0,0,.35);
+    --bg-intro:#0a2340; --bg-epis:#0b3d2f; --bg-avatars:#40284a; --bg-amb:#262b55;
+    --bg-quiz:#3b234d; --bg-nrs:#063a5a; --bg-saude:#253e2f; --bg-dicas:#2f2f2f;
+  }
+  *{box-sizing:border-box}
+  body{margin:0; font-family: Inter, system-ui, -apple-system, Segoe UI, Roboto, Arial, "Noto Sans"; color:var(--text); background:#081522}
+  a{color:var(--info)}
+  header{position:sticky; top:0; z-index:40; background:linear-gradient(180deg, rgba(0,0,0,.55), rgba(0,0,0,.25)); border-bottom:1px solid rgba(255,255,255,.08); backdrop-filter: blur(8px);}
+  .wrap{max-width:1200px; margin:0 auto; padding:12px 18px; display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap}
+  .brand{display:flex; gap:12px; align-items:center}
+  .logo{width:34px; height:34px; border-radius:10px; background:conic-gradient(from 180deg, var(--info), var(--violet), var(--info)); box-shadow:0 0 16px rgba(34,211,238,.4)}
+  h1{margin:0; font-size: clamp(1.1rem, 1rem + 1.3vw, 1.9rem)}
+  .sub{color:var(--muted)}
+  button{appearance:none; border:1px solid rgba(255,255,255,.14); background:linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.02)); color:var(--text); padding:10px 14px; border-radius:12px; cursor:pointer; box-shadow:var(--shadow); font-weight:600; transition: transform .08s ease, border-color .2s ease}
+  button:hover{transform: translateY(-1px); border-color: rgba(255,255,255,.25)}
+  .btn-primary{background:linear-gradient(180deg, rgba(34,211,238,.22), rgba(34,211,238,.08)); border-color: rgba(34,211,238,.5)}
+  .btn-danger{background:linear-gradient(180deg, rgba(239,68,68,.22), rgba(239,68,68,.08)); border-color: rgba(239,68,68,.45)}
+  .blink{animation: blink 1s infinite; box-shadow: 0 0 18px rgba(239,68,68,.6)}
+  @keyframes blink{0%{background:rgba(239,68,68,.35)} 50%{background:rgba(239,68,68,.75)} 100%{background:rgba(239,68,68,.35)}}
+  .grid{max-width:1200px; margin:0 auto; padding:18px; display:grid; gap:16px; grid-template-columns: repeat(12, 1fr)}
+  .panel{grid-column: span 8} .side{grid-column: span 4}
+  @media (max-width: 980px){ .panel,.side{grid-column:1/-1} }
+  .card{background:var(--card); border:1px solid var(--card-b); border-radius:var(--r); box-shadow:var(--shadow)}
+  .card .body{padding:14px}
+  .section{min-height: calc(100vh - 72px); display:none; opacity:0; transform: translateY(6px); transition: opacity .35s ease, transform .35s ease; padding: 18px 0;}
+  .section.active{display:block; opacity:1; transform: translateY(0)}
+  .pill{display:inline-flex; gap:8px; align-items:center; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12)}
+  .pill .badge{width:10px; height:10px; border-radius:50%}
+  .progress{height:12px; background:rgba(255,255,255,.08); border:1px solid rgba(255,255,255,.12); border-radius:999px; overflow:hidden}
+  .progress .bar{height:100%; width:0%; background: linear-gradient(90deg, var(--info), var(--violet)); transition: width .4s ease}
+  .hidden{display:none !important}
+  .split{display:grid; gap:16px; grid-template-columns: 1fr 1fr}
+  @media (max-width:860px){ .split{grid-template-columns: 1fr} }
+
+  /* Scene + hotspots */
+  .scene{position:relative; min-height:420px; border-radius:var(--r); border:1px dashed rgba(255,255,255,.14); overflow:hidden}
+  .legend{position:absolute; top:10px; left:10px; padding:6px 10px; background:rgba(0,0,0,.35); border:1px solid rgba(255,255,255,.1); border-radius:10px; font-size:.9rem}
+  .hotspot{position:absolute; transform: translate(-50%, -50%); width:38px; height:38px; display:grid; place-items:center; border-radius:12px; border:1px solid rgba(255,255,255,.18); background: radial-gradient(circle at 50% 40%, rgba(255,255,255,.12), rgba(255,255,255,.02)); cursor:pointer}
+  .hotspot:hover{box-shadow: 0 0 0 6px rgba(255,255,255,.06)}
+  .dot{width:10px; height:10px; border-radius:50%}
+  .level-baixo .dot{background:var(--ok); box-shadow:0 0 10px rgba(34,197,94,.8)}
+  .level-medio .dot{background:var(--warn); box-shadow:0 0 10px rgba(245,158,11,.8)}
+  .level-alto .dot{background:var(--danger); box-shadow:0 0 12px rgba(239,68,68,.9)}
+
+  /* Avatares (estilo SIPAT com itens para inserir) */
+  .avatars{display:grid; grid-template-columns:1fr 1fr; gap:16px}
+  @media(max-width:980px){ .avatars{grid-template-columns:1fr} }
+  .avatar-card{background:var(--card); border:1px solid var(--card-b); border-radius:var(--r); padding:12px}
+  .avatar-stage{display:grid; place-items:center; min-height:320px; position:relative; border:1px dashed rgba(255,255,255,.2); border-radius:16px; overflow:hidden}
+  .avatar{position:relative; width:180px; height:320px}
+  .core{position:absolute; bottom:0; left:50%; transform: translateX(-50%); width:150px; height:260px; border-radius:26px; background:linear-gradient(180deg, #86a6bf, #627b92)}
+  .head{position:absolute; bottom:260px; left:50%; transform: translateX(-50%); width:88px; height:88px; border-radius:50%; background:#efc9a9; box-shadow: inset 0 -8px 0 rgba(0,0,0,.08)}
+  .female .head{background:#e9b69c}
+  .epi-part{position:absolute; left:50%; transform: translateX(-50%); display:none}
+  .epi-helmet{bottom:298px; width:120px; height:54px; border-radius:14px; border:2px solid rgba(255,200,0,.9); background:rgba(255,200,0,.35)}
+  .epi-glasses{bottom:282px; width:120px; height:28px; border-radius:10px; border:2px solid rgba(139,92,246,.9); background:rgba(139,92,246,.25)}
+  .epi-mask{bottom:290px; width:120px; height:46px; border-radius:12px; border:2px solid rgba(34,211,238,.9); background:rgba(34,211,238,.25)}
+  .epi-vest{bottom:160px; width:140px; height:120px; border-radius:16px; border:2px solid rgba(255,200,0,.9); background:rgba(255,200,0,.25)}
+  .epi-gloves{bottom:110px; width:140px; height:28px; border-radius:12px; border:2px solid rgba(80,120,160,.9); background:rgba(80,120,160,.35)}
+  .epi-ear{bottom:302px; width:110px; height:24px; border-radius:12px; border:2px solid rgba(220,220,220,.9); background:rgba(220,220,220,.25)}
+  .epi-boots{bottom:0; width:140px; height:36px; border-radius:10px; border-top:3px solid #1e2937; background:#3b4a58; display:block}
+  .dz{position:absolute; border:1px dashed rgba(255,255,255,.18); border-radius:10px; pointer-events:auto}
+  .dz.head{bottom:300px; left:50%; transform: translateX(-50%); width:120px; height:64px}
+  .dz.face{bottom:282px; left:50%; transform: translateX(-50%); width:120px; height:46px}
+  .dz.torso{bottom:160px; left:50%; transform: translateX(-50%); width:140px; height:120px}
+  .dz.hands{bottom:110px; left:50%; transform: translateX(-50%); width:140px; height:38px}
+  .dz.ears{bottom:300px; left:50%; transform: translateX(-50%); width:120px; height:28px}
+  .toolbox{display:flex; gap:8px; flex-wrap:wrap; margin-top:10px}
+  .tool{border:1px solid rgba(255,255,255,.18); padding:8px 10px; border-radius:10px; background:rgba(255,255,255,.06); cursor:grab}
+  .feedback{margin-top:8px; min-height:28px}
+  .ok{color:var(--ok)} .err{color:var(--danger)}
+
+  /* Dialog/modal */
+  dialog{border:none; background:linear-gradient(180deg, rgba(8,31,49,.95), rgba(8,31,49,.88)); color:var(--text); border:1px solid rgba(255,255,255,.14); border-radius:16px; box-shadow: var(--shadow); max-width: 760px}
+  dialog::backdrop{background: rgba(0,0,0,.55)}
+  .modal-head{display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border-bottom:1px solid rgba(255,255,255,.08)}
+  .modal-body{padding:16px}
+  .modal-grid{display:grid; gap:14px; grid-template-columns: 2fr 1fr}
+  @media (max-width:740px){ .modal-grid{grid-template-columns:1fr} }
+  .list{margin:0; padding-left:18px}
+
+  footer{padding:24px 20px 60px; color:var(--muted); text-align:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true"></div>
+      <div>
+        <h1>Imersão em Segurança e Saúde no Trabalho</h1>
+        <div class="sub">Interativa • Educativa • Imersiva</div>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="btn-danger blink" id="btnEmergency">🚨 Emergência</button>
+      <button class="btn-primary" id="btnStart">▶️ Iniciar</button>
+      <button id="btnMute">Som: ligado 🔊</button>
+      <button id="btnReset">Reiniciar</button>
+    </div>
+  </div>
+</header>
+
+<main>
+  <!-- 1. Introdução -->
+  <section id="sec-intro" class="section active" style="background:linear-gradient(160deg,var(--bg-intro), #061428)">
+    <div class="grid">
+      <div class="panel">
+        <div class="card"><div class="body">
+          <h2>1️⃣ Contextualização e Objetivos</h2>
+          <p>Você irá: (a) revisar EPIs essenciais, (b) vestir corretamente dois avatares em situações-problema, (c) identificar riscos nos ambientes, (d) responder um quiz de consolidação, (e) consultar as principais NRs e (f) refletir sobre saúde mental no trabalho.</p>
+          <ul>
+            <li>Reconhecer perigos e medidas de controle.</li>
+            <li>Aplicar EPIs adequados com feedback imediato.</li>
+            <li>Compreender NRs e sua importância.</li>
+            <li>Fortalecer hábitos de autocuidado e cultura de segurança.</li>
+          </ul>
+          <p class="sub">Dica: mantenha o som ligado para feedbacks sonoros.</p>
+        </div></div>
+      </div>
+      <aside class="side">
+        <div class="card"><div class="body">
+          <h3>Botão de Emergência</h3>
+          <p>Simula um alerta crítico com mensagem de segurança.</p>
+          <button class="btn-danger blink" id="btnEmergency2">Ativar emergência</button>
+        </div></div>
+        <div class="card"><div class="body">
+          <h3>Avançar</h3>
+          <button class="btn-primary" id="to-epis">Ir para EPIs</button>
+        </div></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 2. EPIs gerais com checklist -->
+  <section id="sec-epis" class="section" style="background:linear-gradient(160deg,var(--bg-epis), #0a2b23)">
+    <div class="grid">
+      <div class="panel">
+        <div class="card"><div class="body">
+          <h2>2️⃣ EPIs: fundamentos e checklist</h2>
+          <p>Marque os EPIs que você usaria em situações gerais. A barra de progresso habilita o próximo passo.</p>
+          <div class="split">
+            <div>
+              <ul class="list" id="epi-checklist">
+                <li><label><input type="checkbox" data-epi="capacete"> Capacete (proteção da cabeça)</label></li>
+                <li><label><input type="checkbox" data-epi="oculos"> Óculos de proteção</label></li>
+                <li><label><input type="checkbox" data-epi="luvas"> Luvas</label></li>
+                <li><label><input type="checkbox" data-epi="protetor"> Protetor auditivo</label></li>
+                <li><label><input type="checkbox" data-epi="colete"> Colete refletivo / Avental</label></li>
+                <li><label><input type="checkbox" data-epi="respirador"> Respirador / Máscara</label></li>
+                <li><label><input type="checkbox" data-epi="calcado"> Calçado de segurança</label></li>
+              </ul>
+              <div class="progress" style="margin-top:10px"><div class="bar" id="epi-progress"></div></div>
+            </div>
+            <div><div class="card"><div class="body" id="epi-tips">
+              <strong>Dicas rápidas</strong>
+              <ul class="list">
+                <li>Verifique <em>CA</em> válido e ajuste ao usuário.</li>
+                <li>EPIs complementam, não substituem, medidas coletivas.</li>
+                <li>Higienize e substitua quando danificados.</li>
+              </ul>
+            </div></div></div>
+          </div>
+          <div style="margin-top:12px"><button class="btn-primary hidden" id="to-avatars">Avançar para Avatares</button></div>
+        </div></div>
+      </div>
+      <aside class="side">
+        <div class="card"><div class="body">
+          <h3>Seu progresso</h3>
+          <div class="pill"><span class="badge" style="background:var(--info)"></span> EPIs marcados: <span id="epi-count">0</span>/7</div>
+        </div></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 3. Avatares em situações-problema (estilo SIPAT) -->
+  <section id="sec-avatars" class="section" style="background:linear-gradient(160deg,var(--bg-avatars), #2d1830)">
+    <div class="grid">
+      <div class="panel">
+        <div class="card"><div class="body">
+          <h2>3️⃣ Situações-problema: equipe os dois avatares</h2>
+          <p>Arraste os EPIs para as áreas corretas do corpo. Você verá feedback imediato e só avançará quando os dois avatares estiverem equipados corretamente.</p>
+          <div class="avatars">
+            <!-- Avatar 1: Manutenção elétrica (masculino) -->
+            <div class="avatar-card">
+              <h3>Avatar 1 — Manutenção elétrica (NR-10)</h3>
+              <p class="sub">Situação: intervenção em painel elétrico com risco de arco e projeções. <strong>Objetivo:</strong> equipar para trabalho seguro.</p>
+              <div class="avatar-stage">
+                <div class="avatar male" id="av1">
+                  <div class="core"></div><div class="head"></div>
+                  <div class="epi-part epi-helmet" id="av1-helmet"></div>
+                  <div class="epi-part epi-glasses" id="av1-glasses"></div>
+                  <div class="epi-part epi-mask" id="av1-mask"></div>
+                  <div class="epi-part epi-vest" id="av1-vest"></div>
+                  <div class="epi-part epi-gloves" id="av1-gloves"></div>
+                  <div class="epi-part epi-ear" id="av1-ear"></div>
+                  <div class="epi-part epi-boots" id="av1-boots" style="display:block"></div>
+                  <!-- dropzones específicas do avatar 1 -->
+                  <div class="dz head" data-zone="head" data-avatar="a1"></div>
+                  <div class="dz face" data-zone="face" data-avatar="a1"></div>
+                  <div class="dz torso" data-zone="torso" data-avatar="a1"></div>
+                  <div class="dz hands" data-zone="hands" data-avatar="a1"></div>
+                  <div class="dz ears" data-zone="ears" data-avatar="a1"></div>
+                </div>
+              </div>
+              <div class="toolbox" id="a1-tools"></div>
+              <div class="feedback" id="a1-feedback"></div>
+            </div>
+
+            <!-- Avatar 2: Copa/Cozinha (feminino) -->
+            <div class="avatar-card">
+              <h3>Avatar 2 — Copa / Cozinha</h3>
+              <p class="sub">Situação: preparo de alimentos com superfícies quentes e respingos. <strong>Objetivo:</strong> equipar para evitar queimaduras e quedas.</p>
+              <div class="avatar-stage">
+                <div class="avatar female" id="av2">
+                  <div class="core"></div><div class="head"></div>
+                  <div class="epi-part epi-helmet" id="av2-helmet"></div>
+                  <div class="epi-part epi-glasses" id="av2-glasses"></div>
+                  <div class="epi-part epi-mask" id="av2-mask"></div>
+                  <div class="epi-part epi-vest" id="av2-vest"></div>
+                  <div class="epi-part epi-gloves" id="av2-gloves"></div>
+                  <div class="epi-part epi-ear" id="av2-ear"></div>
+                  <div class="epi-part epi-boots" id="av2-boots" style="display:block"></div>
+                  <!-- dropzones específicas do avatar 2 -->
+                  <div class="dz head" data-zone="head" data-avatar="a2"></div>
+                  <div class="dz face" data-zone="face" data-avatar="a2"></div>
+                  <div class="dz torso" data-zone="torso" data-avatar="a2"></div>
+                  <div class="dz hands" data-zone="hands" data-avatar="a2"></div>
+                  <div class="dz ears" data-zone="ears" data-avatar="a2"></div>
+                </div>
+              </div>
+              <div class="toolbox" id="a2-tools"></div>
+              <div class="feedback" id="a2-feedback"></div>
+            </div>
+          </div>
+          <div style="margin-top:12px"><button class="btn-primary hidden" id="to-ambientes">Avançar para Ambientes</button></div>
+        </div></div>
+      </div>
+      <aside class="side">
+        <div class="card"><div class="body">
+          <h3>Critérios</h3>
+          <p class="sub"><strong>Elétrica:</strong> capacete com jugular, proteção ocular/facial, luvas isolantes, protetor auditivo conforme ruído, botas dielétricas, respirador só se houver poeira/fumaça.</p>
+          <p class="sub"><strong>Copa:</strong> calçado antiderrapante, luvas térmicas/químicas, óculos contra respingos, avental, respirador se houver produtos voláteis; protetor auricular geralmente não é necessário.</p>
+        </div></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 4. Ambientes -->
+  <section id="sec-ambientes" class="section" style="background:linear-gradient(160deg,var(--bg-amb), #171b3f)">
+    <div class="grid">
+      <div class="panel">
+        <div class="card"><div class="body">
+          <h2>4️⃣ Ambientes e riscos</h2>
+          <p>Clique nos pontos para ver o risco, a mitigação e EPIs recomendados. Marque como controlado para concluir o ambiente. Conclua todos para liberar o quiz.</p>
+          <div style="display:flex; gap:8px; flex-wrap:wrap; margin:10px 0 12px">
+            <button class="btn" data-scene="externa">Área externa</button>
+            <button class="btn" data-scene="almoxarifado">Almoxarifado</button>
+            <button class="btn" data-scene="copa">Copa</button>
+            <button class="btn" data-scene="escritorio">Escritório</button>
+            <button class="btn" data-scene="convivio">Espaço de convivência</button>
+            <button class="btn" data-scene="elevador">Elevador</button>
+            <button class="btn" data-scene="escada">Escada</button>
+            <button class="btn" data-scene="garagem">Garagem</button>
+            <button class="btn" data-scene="banheiros">Banheiros</button>
+          </div>
+          <div class="scene" id="scene">
+            <div class="legend">
+              <span class="pill"><span class="badge" style="background:var(--ok)"></span> Baixo</span>
+              <span class="pill"><span class="badge" style="background:var(--warn)"></span> Médio</span>
+              <span class="pill"><span class="badge" style="background:var(--danger)"></span> Alto</span>
+            </div>
+          </div>
+          <div style="margin-top:12px"><button class="btn-primary hidden" id="to-quiz">Avançar para o Quiz</button></div>
+        </div></div>
+      </div>
+      <aside class="side">
+        <div class="card"><div class="body">
+          <h3>Status do ambiente</h3>
+          <div class="pill"><span class="badge" style="background:var(--info)"></span> Riscos resolvidos: <span id="risk-count">0</span>/<span id="risk-total">0</span></div>
+          <div style="margin-top:8px" class="progress"><div class="bar" id="risk-bar"></div></div>
+          <div style="margin-top:8px" id="env-progress"></div>
+        </div></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 5. Quiz -->
+  <section id="sec-quiz" class="section" style="background:linear-gradient(160deg,var(--bg-quiz), #231237)">
+    <div class="grid">
+      <div class="panel">
+        <div class="card"><div class="body">
+          <h2>5️⃣ Quiz</h2>
+          <div id="quiz-box"></div>
+          <div style="margin-top:10px; display:flex; gap:8px">
+            <button id="quiz-next" class="btn-primary">Próxima pergunta ➡️</button>
+            <button id="quiz-reset">Reiniciar 🔄</button>
+          </div>
+          <div id="quiz-summary" style="margin-top:10px; font-weight:700"></div>
+          <div style="margin-top:12px"><button class="btn-primary hidden" id="to-nrs">Avançar para NRs</button></div>
+        </div></div>
+      </div>
+      <aside class="side">
+        <div class="card"><div class="body">
+          <h3>Dica</h3>
+          <p>Leia a explicação após cada resposta para consolidar o aprendizado.</p>
+        </div></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 6. NRs -->
+  <section id="sec-nrs" class="section" style="background:linear-gradient(160deg,var(--bg-nrs), #062a44)">
+    <div class="grid">
+      <div class="panel">
+        <div class="card"><div class="body">
+          <h2>6️⃣ Normas Regulamentadoras (NRs)</h2>
+          <p>As NRs definem requisitos de segurança e saúde no trabalho no Brasil. Acesse os links oficiais e veja a síntese de cada norma selecionada:</p>
+          <ul class="list" id="nr-list"></ul>
+          <div style="margin-top:12px"><button class="btn-primary" id="to-saude">Avançar para Saúde Mental</button></div>
+        </div></div>
+      </div>
+      <aside class="side">
+        <div class="card"><div class="body">
+          <h3>Portal oficial</h3>
+          <p><a href="https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao/seguranca-e-saude-no-trabalho/normas-regulamentadoras"
+                target="_blank" rel="noopener">Normas Regulamentadoras — Governo Federal</a></p>
+        </div></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 7. Saúde mental -->
+  <section id="sec-saude" class="section" style="background:linear-gradient(160deg,var(--bg-saude), #14261c)">
+    <div class="grid">
+      <div class="panel">
+        <div class="card"><div class="body">
+          <h2>7️⃣ Saúde mental e qualidade de vida no trabalho</h2>
+          <div class="split">
+            <div>
+              <h3>Por que importa</h3>
+              <p>Ambientes mentalmente saudáveis reduzem erros e acidentes, melhoram o clima e a produtividade e promovem segurança psicológica.</p>
+              <h3>Autocuidado prático</h3>
+              <ul class="list">
+                <li>Pausas breves a cada 50–60 minutos.</li>
+                <li>Higiene do sono: horário regular, pouca tela à noite.</li>
+                <li>Movimento: alongamentos e caminhadas curtas.</li>
+                <li>Alimentação e hidratação adequadas.</li>
+                <li>Limites saudáveis: negociar prioridades e prazos.</li>
+              </ul>
+            </div>
+            <div>
+              <h3>Sinais de alerta</h3>
+              <ul class="list">
+                <li>Irritabilidade, cansaço extremo, insônia persistente.</li>
+                <li>Dificuldade de concentração ou lapsos de memória.</li>
+                <li>Isolamento social e perda de interesse.</li>
+              </ul>
+              <h3>Procure apoio profissional</h3>
+              <p>Se os sinais persistirem, busque <strong>psicóloga(o)</strong> ou <strong>psiquiatra</strong>. Use recursos da empresa, plano de saúde ou serviços públicos. Pedir ajuda é um ato de responsabilidade.</p>
+            </div>
+          </div>
+          <div style="margin-top:12px"><button class="btn-primary" id="to-dicas">Avançar para Recomendações</button></div>
+        </div></div>
+      </div>
+      <aside class="side">
+        <div class="card"><div class="body">
+          <h3>Respire agora</h3>
+          <p>Faça 3 ciclos 4-4-6: inspire 4s, segure 4s, expire 6s.</p>
+        </div></div>
+      </aside>
+    </div>
+  </section>
+
+  <!-- 8. Dicas culturais -->
+  <section id="sec-dicas" class="section" style="background:linear-gradient(160deg,var(--bg-dicas), #1e1e1e)">
+    <div class="grid">
+      <div class="panel">
+        <div class="card"><div class="body">
+          <h2>8️⃣ Recomendações (livros, filmes e documentários)</h2>
+          <div class="split">
+            <div>
+              <h3>Livros</h3>
+              <ul class="list">
+                <li><strong>Segurança e Saúde no Trabalho</strong> — José Pastore. <em>Panorama da SST no Brasil, com legislação e práticas para gestores e técnicos.</em></li>
+                <li><strong>Prevention of Industrial Accidents</strong> — H.W. Heinrich. <em>Clássico da prevenção; propõe a teoria do dominó e análise de causa raiz.</em></li>
+                <li><strong>Ergonomia: Projeto e Produção</strong> — Iida & Guimarães. <em>Aplicações de ergonomia, adaptação do trabalho ao ser humano.</em></li>
+                <li><strong>The Checklist Manifesto</strong> — Atul Gawande. <em>Como listas de verificação reduzem falhas em áreas críticas.</em></li>
+              </ul>
+              <h3>Filmes</h3>
+              <ul class="list">
+                <li><strong>Deepwater Horizon (2016)</strong> — <em>Falhas sistêmicas de segurança em plataforma petrolífera; cultura de prevenção salva vidas.</em></li>
+                <li><strong>Erin Brockovich (2000)</strong> — <em>Exposição química e justiça ambiental; impactos à saúde e responsabilidade corporativa.</em></li>
+              </ul>
+            </div>
+            <div>
+              <h3>Documentários</h3>
+              <ul class="list">
+                <li><strong>The True Cost (2015)</strong> — <em>Condições de trabalho na indústria da moda e consequências à saúde.</em></li>
+                <li><strong>American Factory (2019)</strong> — <em>Choques culturais e dilemas de segurança e produtividade.</em></li>
+                <li><strong>Fire in the Blood (2013)</strong> — <em>Acesso a medicamentos e impactos em milhões de trabalhadores e famílias.</em></li>
+              </ul>
+              <p style="margin-top:10px">Imersão concluída 🎉</p>
+            </div>
+          </div>
+        </div></div>
+      </div>
+      <aside class="side">
+        <div class="card"><div class="body">
+          <h3>Compartilhe</h3>
+          <p>Indique esta imersão para sua equipe.</p>
+        </div></div>
+      </aside>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Criado por <strong>Bruno Reallyme</strong> — <a href="https://universoreallyme.com.br" target="_blank" rel="noopener">universoreallyme.com.br</a>
+</footer>
+
+<!-- Modal de risco -->
+<dialog id="riskModal">
+  <div class="modal-head">
+    <strong id="riskTitle">Risco</strong>
+    <button id="modalClose">Fechar ✖</button>
+  </div>
+  <div class="modal-body">
+    <div class="modal-grid">
+      <div>
+        <div id="riskDesc" style="margin-bottom:10px"></div>
+        <div class="pill" id="riskLevelPill" style="margin-bottom:10px"><span class="badge"></span><span class="tag" id="riskLevelText" style="margin-left:6px"></span></div>
+        <div><strong>Como mitigar</strong><ul class="list" id="riskMitigation"></ul></div>
+        <div style="margin-top:10px"><strong>EPIs recomendados</strong><ul class="list" id="riskEPI"></ul></div>
+      </div>
+      <div>
+        <div style="font-weight:700; margin-bottom:8px">Ações</div>
+        <button class="btn" id="btnPlayAlert">Ouvir alerta</button>
+        <button class="btn" id="btnMarkSolved">Marcar como controlado</button>
+        <div id="solvedBadge" style="display:none; margin-top:10px" class="pill"><span class="badge" style="background:var(--ok)"></span> Risco controlado</div>
+      </div>
+    </div>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" role="status" aria-live="polite" style="position:fixed; right:16px; bottom:16px; background:rgba(0,0,0,.65); border:1px solid rgba(255,255,255,.18); color:var(--text); padding:12px 14px; border-radius:12px; opacity:0; transform: translateY(10px); transition: all .3s ease; pointer-events:none; z-index:1000"></div>
+
+<script>
+  // ===== Estado & helpers =====
+  const state = {
+    muted:false,
+    epiSelected:0,
+    avatarsDone:{a1:false, a2:false},
+    envSolved:{},
+    envComplete:{},
+    envKey:'externa',
+    quizIndex:0,
+    quizScore:0
+  };
+  const $ = (q,el=document)=>el.querySelector(q);
+  const $$ = (q,el=document)=>Array.from(el.querySelectorAll(q));
+
+  // ===== Som (WebAudio) =====
+  const audio={ctx:null, master:null};
+  function ensureAudio(){ if(!audio.ctx){ audio.ctx=new (window.AudioContext||window.webkitAudioContext)(); audio.master=audio.ctx.createGain(); audio.master.gain.value = state.muted?0:0.4; audio.master.connect(audio.ctx.destination); } }
+  function setMuted(m){ state.muted=m; if(audio.master){ audio.master.gain.value=m?0:0.4; } $('#btnMute').textContent = 'Som: ' + (m? 'mudo 🔇' : 'ligado 🔊'); }
+  function beep(freq=820, dur=0.12){ if(!audio.ctx) return; const o=audio.ctx.createOscillator(); const g=audio.ctx.createGain(); o.type='triangle'; o.frequency.value=freq; g.gain.setValueAtTime(.001,audio.ctx.currentTime); g.gain.exponentialRampToValueAtTime(.22,audio.ctx.currentTime+0.01); g.gain.exponentialRampToValueAtTime(.001,audio.ctx.currentTime+dur); o.connect(g); g.connect(audio.master); o.start(); o.stop(audio.ctx.currentTime+dur); }
+  function chime(){ if(!audio.ctx) return; [880,1174,1568].forEach((f,i)=> setTimeout(()=>beep(f,0.1), i*110)); }
+  function alertPing(){ if(!audio.ctx) return; [520,880,520].forEach((f,i)=> setTimeout(()=>beep(f,0.09), i*100)); }
+
+  // ===== Toast =====
+  let toastTimer=null;
+  function toast(msg){ const t=$('#toast'); t.textContent=msg; t.style.opacity=1; t.style.transform='translateY(0)'; clearTimeout(toastTimer); toastTimer=setTimeout(()=>{ t.style.opacity=0; t.style.transform='translateY(10px)'; }, 2200); }
+
+  // ===== Navegação =====
+  const sections=['sec-intro','sec-epis','sec-avatars','sec-ambientes','sec-quiz','sec-nrs','sec-saude','sec-dicas'];
+  function show(id){ sections.forEach(s=>$('#'+s).classList.remove('active')); $('#'+id).classList.add('active'); window.scrollTo({top:0, behavior:'smooth'}); }
+
+  // ===== Emergência =====
+  function triggerEmergency(){ ensureAudio(); alertPing(); alert('⚠️ Emergência! Pare, avalie, comunique a liderança, acione brigada/serviços e evacue se necessário.'); }
+  $('#btnEmergency').addEventListener('click', ()=> triggerEmergency());
+  $('#btnEmergency2').addEventListener('click', ()=> triggerEmergency());
+
+  // Header
+  $('#btnStart').addEventListener('click',()=>{ ensureAudio(); beep(); show('sec-epis'); });
+  $('#btnMute').addEventListener('click',()=>{ ensureAudio(); setMuted(!state.muted); });
+  $('#btnReset').addEventListener('click',()=>{ if(confirm('Reiniciar toda a imersão?')){ location.reload(); } });
+
+  // Intro -> EPIs
+  $('#to-epis').addEventListener('click',()=>{ ensureAudio(); beep(); show('sec-epis'); });
+
+  // ===== EPIs gerais (checklist) =====
+  const epiBoxes = $$('#epi-checklist input');
+  function updateEpiProgress(){
+    state.epiSelected = epiBoxes.filter(x=>x.checked).length;
+    $('#epi-count').textContent = state.epiSelected;
+    const pct = Math.round(state.epiSelected/epiBoxes.length*100);
+    $('#epi-progress').style.width = pct+'%';
+    $('#to-avatars').classList.toggle('hidden', state.epiSelected < 4); // libera após 4 ou mais
+  }
+  epiBoxes.forEach(ch=> ch.addEventListener('change', ()=>{ ensureAudio(); chime(); updateEpiProgress(); }));
+  updateEpiProgress();
+  $('#to-avatars').addEventListener('click',()=>{ ensureAudio(); beep(); show('sec-avatars'); });
+
+  // ===== Avatares (drag & drop) =====
+  const AVATARS = {
+    a1:{ // manutenção elétrica
+      tools:[
+        {id:'helmet', label:'Capacete (jugular)', zone:'head', why:'Protege contra impacto/contato acidental.', correct:true},
+        {id:'glasses', label:'Óculos/face shield', zone:'face', why:'Protege face/olhos contra arco e projeções.', correct:true},
+        {id:'gloves', label:'Luvas isolantes', zone:'hands', why:'Isolação elétrica para as mãos.', correct:true},
+        {id:'ear', label:'Protetor auricular', zone:'ears', why:'Ruído de equipamentos.', correct:true},
+        {id:'vest', label:'Colete refletivo', zone:'torso', why:'Visibilidade em áreas compartilhadas.', correct:true},
+        {id:'mask', label:'Respirador', zone:'face', why:'Somente se houver poeira/fumaça.', correct:false}
+      ],
+      required:['helmet','glasses','gloves','ear','vest']
+    },
+    a2:{ // copa
+      tools:[
+        {id:'helmet', label:'Touca/Capacete leve', zone:'head', why:'Controle de cabelo/queda de objetos leves.', correct:true},
+        {id:'glasses', label:'Óculos', zone:'face', why:'Respingo de óleo/limpeza química.', correct:true},
+        {id:'gloves', label:'Luvas térmicas/químicas', zone:'hands', why:'Proteção contra queimaduras/produtos.', correct:true},
+        {id:'vest', label:'Avental', zone:'torso', why:'Barreira contra respingos.', correct:true},
+        {id:'ear', label:'Protetor auricular', zone:'ears', why:'Geralmente desnecessário na copa.', correct:false},
+        {id:'mask', label:'Respirador', zone:'face', why:'Útil em limpeza com produtos voláteis.', correct:true}
+      ],
+      required:['helmet','glasses','gloves','vest']
+    }
+  };
+  function buildTools(avatarId){
+    const box = $('#'+avatarId+'-tools'); box.innerHTML='';
+    AVATARS[avatarId].tools.forEach(tool=>{
+      const el = document.createElement('div'); el.className='tool'; el.draggable=true; el.dataset.tool=tool.id; el.textContent=tool.label;
+      el.addEventListener('dragstart', (e)=>{ e.dataTransfer.setData('text/plain', JSON.stringify({tool:tool.id, avatar:avatarId})); ensureAudio(); beep(740,0.1); });
+      box.appendChild(el);
+    });
+  }
+  function setupDrops(avatarId){
+    const stage = avatarId==='a1'? $('#av1').parentElement : $('#av2').parentElement;
+    stage.querySelectorAll('.dz').forEach(dz=>{
+      dz.addEventListener('dragover', e=> e.preventDefault());
+      dz.addEventListener('drop', (e)=>{
+        e.preventDefault(); ensureAudio();
+        try{
+          const payload = JSON.parse(e.dataTransfer.getData('text/plain'));
+          if(payload.avatar!==avatarId){ alertPing(); toast('Use os EPIs do avatar correspondente.'); return; }
+          const zone = dz.dataset.zone;
+          const tool = AVATARS[avatarId].tools.find(t=>t.id===payload.tool);
+          const fb = $('#'+avatarId+'-feedback');
+          if(!tool){ alertPing(); return; }
+          if(tool.zone!==zone){ alertPing(); fb.innerHTML = `<span class="err">❌ ${tool.label}: zona incorreta. ${tool.why}</span>`; return; }
+          // Mostrar parte
+          const part = document.getElementById(avatarId.replace('a','av') + '-' + tool.id);
+          if(part){ part.style.display='block'; }
+          // Feedback
+          if(tool.correct){ chime(); fb.innerHTML = `<span class="ok">✔️ ${tool.label}: correto. ${tool.why}</span>`; }
+          else { alertPing(); fb.innerHTML = `<span class="err">⚠️ ${tool.label}: nem sempre necessário. ${tool.why}</span>`; }
+          // Marcar zona equipada
+          dz.dataset.equipped = payload.tool;
+          checkAvatarDone(avatarId);
+        }catch(_){}
+      });
+    });
+  }
+  function checkAvatarDone(avatarId){
+    const req = AVATARS[avatarId].required;
+    const ok = req.every(id=> {
+      const part = document.getElementById(avatarId.replace('a','av')+'-'+id);
+      return part && part.style.display==='block';
+    });
+    state.avatarsDone[avatarId] = ok;
+    if(state.avatarsDone.a1 && state.avatarsDone.a2){
+      $('#to-ambientes').classList.remove('hidden'); toast('Avatares prontos!'); chime();
+    }
+  }
+  buildTools('a1'); buildTools('a2'); setupDrops('a1'); setupDrops('a2');
+  $('#to-ambientes').addEventListener('click', ()=>{ ensureAudio(); beep(); show('sec-ambientes'); });
+
+  // ===== Ambientes / hotspots =====
+  const ENV = {
+    externa:{name:'Área externa', bg:'linear-gradient(160deg,#103a59,#0a2335)', hotspots:[
+      {x:24,y:64, level:'medio', title:'Buraco sem proteção', desc:'Abertura no piso sem guarda-corpo.', mit:['Isolar e sinalizar','Instalar guarda-corpo/tampa'], epi:['Colete','Calçado']},
+      {x:56,y:40, level:'alto', title:'Trabalho em altura', desc:'Acesso à cobertura sem linha de vida.', mit:['Ancoragem e talabarte duplo','Permissão e supervisão'], epi:['Cinto paraquedista','Capacete com jugular']},
+      {x:84,y:58, level:'baixo', title:'Ruído intermitente', desc:'Gerador emitindo ruído.', mit:['Rotas afastadas','Barreiras acústicas'], epi:['Protetor auricular']}
+    ]},
+    almoxarifado:{name:'Almoxarifado', bg:'linear-gradient(160deg,#0d3951,#0b2437)', hotspots:[
+      {x:22,y:58, level:'medio', title:'Empilhamento irregular', desc:'Caixas acima do limite e sem travamento.', mit:['Respeitar limite','Cintas/fitas'], epi:['Luvas','Calçado biqueira']},
+      {x:50,y:36, level:'alto', title:'Paleteira sem faixa', desc:'Risco de atropelamento/prensagem.', mit:['Delimitar faixa','Treinamento'], epi:['Colete refletivo','Calçado de segurança']},
+      {x:78,y:68, level:'medio', title:'Etiqueta ilegível', desc:'Falta identificação GHS.', mit:['Reetiquetar GHS','FISPQ acessível'], epi:['Luvas','Óculos']}
+    ]},
+    copa:{name:'Copa', bg:'linear-gradient(160deg,#0a374e,#0a2233)', hotspots:[
+      {x:25,y:30, level:'alto', title:'Piso molhado', desc:'Risco de queda na área de preparo.', mit:['Sinalizar e limpar imediatamente'], epi:['Calçado antiderrapante']},
+      {x:65,y:70, level:'medio', title:'Tomada sobrecarregada', desc:'Muitos aparelhos em uma só tomada.', mit:['Distribuir cargas','Usar filtro certificado'], epi:['—']}
+    ]},
+    escritorio:{name:'Escritório', bg:'linear-gradient(160deg,#0b324e,#0d2a42)', hotspots:[
+      {x:20,y:70, level:'medio', title:'Cabo solto', desc:'Atravessando a passagem.', mit:['Canaleta/fita','Reorganizar layout'], epi:['Calçado de segurança']},
+      {x:45,y:45, level:'baixo', title:'Postura inadequada', desc:'Sem ergonomia.', mit:['Ajustes e pausas'], epi:['—']},
+      {x:78,y:60, level:'alto', title:'Extensão sobrecarregada', desc:'Benjamim superaquecendo.', mit:['Filtro certificado','Distribuir tomadas'], epi:['Treinamento incêndio']}
+    ]},
+    convivio:{name:'Espaço de convivência', bg:'linear-gradient(160deg,#25345a,#121a34)', hotspots:[
+      {x:34,y:58, level:'baixo', title:'Mobiliário solto', desc:'Risco de tropeço.', mit:['Organizar e fixar'], epi:['—']},
+      {x:70,y:48, level:'medio', title:'Aglomeração na saída', desc:'Rotas obstruídas.', mit:['Desobstruir rotas','Sinalizar fluxo'], epi:['—']}
+    ]},
+    elevador:{name:'Elevador', bg:'linear-gradient(160deg,#16304a,#0a1e2f)', hotspots:[
+      {x:40,y:60, level:'medio', title:'Superlotação', desc:'Capacidade excedida.', mit:['Respeitar limite','Sinalização'], epi:['—']},
+      {x:72,y:40, level:'baixo', title:'Paradas bruscas', desc:'Risco de queda interna.', mit:['Informar manutenção'], epi:['—']}
+    ]},
+    escada:{name:'Escada', bg:'linear-gradient(160deg,#2a3558,#121835)', hotspots:[
+      {x:30,y:60, level:'alto', title:'Sem corrimão', desc:'Queda provável.', mit:['Instalar corrimão','Iluminação adequada'], epi:['Calçado adequado']},
+      {x:68,y:38, level:'medio', title:'Desnível', desc:'Degrau irregular.', mit:['Sinalizar','Regularizar'], epi:['—']}
+    ]},
+    garagem:{name:'Garagem', bg:'linear-gradient(160deg,#292f4f,#0f1430)', hotspots:[
+      {x:85,y:55, level:'medio', title:'Veículos manobrando', desc:'Baixa visibilidade.', mit:['Faixas e rotas','Velocidade reduzida'], epi:['Colete refletivo']},
+      {x:15,y:30, level:'baixo', title:'Iluminação fraca', desc:'Risco de colisão.', mit:['Melhorar iluminação'], epi:['—']}
+    ]},
+    banheiros:{name:'Banheiros', bg:'linear-gradient(160deg,#2c2c44,#14142a)', hotspots:[
+      {x:35,y:70, level:'medio', title:'Piso úmido', desc:'Risco de escorregão.', mit:['Tapetes e sinalização','Limpeza frequente'], epi:['Calçado antiderrapante']},
+      {x:70,y:40, level:'baixo', title:'Produtos químicos', desc:'Uso sem orientação.', mit:['Treinar uso','Armazenar correto'], epi:['Luvas','Óculos']}
+    ]}
+  };
+  const sceneEl = $('#scene'); let currentHotspotIdx=null;
+  function renderScene(){
+    const env = ENV[state.envKey]; sceneEl.innerHTML = '<div class="legend">\
+      <span class="pill"><span class="badge" style="background:var(--ok)"></span> Baixo</span>\
+      <span class="pill"><span class="badge" style="background:var(--warn)"></span> Médio</span>\
+      <span class="pill"><span class="badge" style="background:var(--danger)"></span> Alto</span>\
+    </div>'; sceneEl.style.background = env.bg;
+    env.hotspots.forEach((h,idx)=>{
+      const b = document.createElement('button'); b.className = 'hotspot level-'+h.level;
+      b.style.left = h.x+'%'; b.style.top = h.y+'%'; b.innerHTML = '<span class="dot"></span>';
+      b.addEventListener('click', ()=> openRisk(idx)); sceneEl.appendChild(b);
+    });
+    updateEnvProgress();
+  }
+  function openRisk(idx){
+    currentHotspotIdx = idx; const env = ENV[state.envKey]; const h = env.hotspots[idx];
+    $('#riskTitle').textContent = h.title; $('#riskDesc').textContent = h.desc;
+    $('#riskLevelText').textContent = {baixo:'Baixo', medio:'Médio', alto:'Alto'}[h.level];
+    $('#riskLevelPill .badge').style.background = {baixo:'var(--ok)', medio:'var(--warn)', alto:'var(--danger)'}[h.level];
+    const mit=$('#riskMitigation'); mit.innerHTML=''; h.mit.forEach(i=>{ const li=document.createElement('li'); li.textContent=i; mit.appendChild(li); });
+    const epi=$('#riskEPI'); epi.innerHTML=''; h.epi.forEach(i=>{ const li=document.createElement('li'); li.textContent=i; epi.appendChild(li); });
+    $('#solvedBadge').style.display = isSolved(state.envKey, idx)?'inline-flex':'none';
+    $('#riskModal').showModal(); ensureAudio(); alertPing();
+  }
+  $('#modalClose').addEventListener('click', ()=> $('#riskModal').close());
+  $('#btnPlayAlert').addEventListener('click', ()=>{ ensureAudio(); alertPing(); });
+  $('#btnMarkSolved').addEventListener('click', ()=>{ markSolved(state.envKey, currentHotspotIdx); $('#solvedBadge').style.display='inline-flex'; chime(); updateEnvProgress(); });
+
+  function solvedKey(env, idx){ return env+':'+idx; }
+  function isSolved(env, idx){ return !!state.envSolved[solvedKey(env,idx)]; }
+  function markSolved(env, idx){ state.envSolved[solvedKey(env,idx)] = true; checkEnvComplete(env); }
+  function checkEnvComplete(env){
+    const total = ENV[env].hotspots.length; let count=0; for(let i=0;i<total;i++){ if(isSolved(env,i)) count++; }
+    state.envComplete[env] = (count===total);
+    const all = Object.keys(ENV).length; const done = Object.values(state.envComplete).filter(x=>x).length;
+    $('#env-progress').textContent = `Ambientes concluídos: ${done} / ${all}`;
+    $('#to-quiz').classList.toggle('hidden', done < all);
+  }
+  function updateEnvProgress(){
+    const env = state.envKey; const total = ENV[env].hotspots.length; let count=0; for(let i=0;i<total;i++){ if(isSolved(env,i)) count++; }
+    $('#risk-count').textContent = count; $('#risk-total').textContent = total; $('#risk-bar').style.width = Math.round(count/total*100)+'%'; checkEnvComplete(env);
+  }
+  $$('[data-scene]').forEach(btn=> btn.addEventListener('click', ()=>{ ensureAudio(); beep(); state.envKey = btn.dataset.scene; renderScene(); toast('Ambiente: '+ENV[state.envKey].name); }));
+  renderScene();
+  $('#to-quiz').addEventListener('click', ()=>{ ensureAudio(); beep(); show('sec-quiz'); });
+
+  // ===== Quiz (10 perguntas) =====
+  const QUIZ = [
+    {q:'Cabo atravessando a passagem é...', opts:['Aceitável com cuidado','Risco de queda que deve ser eliminado','Permitido com sinalização mínima','Sem impacto'], a:1, exp:'Fixe, reorganize ou canalize cabos.'},
+    {q:'Antes de intervir em painel elétrico...', opts:['Usar luvas comuns','Aplicar bloqueio e etiquetagem (LOTO)','Desligar qualquer disjuntor','Calçar tênis comum'], a:1, exp:'LOTO + pessoa autorizada + permissão quando aplicável.'},
+    {q:'Piso molhado próximo ao fogão...', opts:['Sinalizar e limpar imediatamente','Aguardar secar','Ignorar se estiver com pressa','Cobrir com papel'], a:0, exp:'Conter, sinalizar e limpar reduz quedas e queimaduras.'},
+    {q:'Operar paleteira em área compartilhada exige...', opts:['Velocidade alta para atravessar','Faixas/sinalização e velocidade reduzida','Apagar as luzes','Nenhuma medida'], a:1, exp:'Delimite rotas, sinalize e treine operadores.'},
+    {q:'EPI é...', opts:['Substituto de medidas coletivas','Última barreira de proteção','Sempre suficiente','Irrelevante'], a:1, exp:'Priorize eliminação/substituição/engenharia; EPI é a última barreira.'},
+    {q:'Em escadas, a ação correta é...', opts:['Evitar o corrimão','Usar corrimão e não correr','Pular 2 degraus','Descer olhando o celular'], a:1, exp:'Use corrimão, atenção e iluminação adequada.'},
+    {q:'Etiqueta GHS ilegível em químico...', opts:['Pode manter assim','Reetiquetar conforme GHS','Jogar fora sem registro','Ignorar'], a:1, exp:'Reetiquetar e manter FISPQ acessível.'},
+    {q:'Trabalho em altura requer...', opts:['Qualquer escada','Sistema de ancoragem e talabarte','Chinelo','Dispensa de supervisão'], a:1, exp:'Aplicar ancoragem, talabarte e supervisão.'},
+    {q:'Ruído intermitente pede...', opts:['Protetor auricular quando necessário','Cottonete','Tampa de garrafa','Nada'], a:0, exp:'Avalie nível de ruído e use proteção se exigido.'},
+    {q:'Postura no escritório...', opts:['Não importa','Ajustes ergonômicos e pausas','Só alongar na hora do almoço','Usar salto alto'], a:1, exp:'Ergonomia + pausas previnem DORT.'}
+  ];
+  function renderQuiz(){
+    const box = $('#quiz-box'); box.innerHTML='';
+    if(state.quizIndex >= QUIZ.length){
+      $('#quiz-summary').textContent = `Você acertou ${state.quizScore} de ${QUIZ.length} perguntas.`;
+      $('#quiz-next').classList.add('hidden');
+      $('#to-nrs').classList.remove('hidden');
+      return;
+    }
+    const q = QUIZ[state.quizIndex];
+    const title = document.createElement('div'); title.style.fontWeight='700'; title.textContent = `Q${state.quizIndex+1}. ${q.q}`; box.appendChild(title);
+    q.opts.forEach((opt,i)=>{
+      const b = document.createElement('button'); b.className='btn'; b.style.display='block'; b.style.margin='8px 0'; b.textContent = opt;
+      b.addEventListener('click', ()=>{
+        ensureAudio();
+        if(i===q.a){ state.quizScore++; chime(); toast('Correto!'); }
+        else{ alertPing(); toast('Não exatamente.'); }
+        const exp = document.createElement('div'); exp.style.color='var(--muted)'; exp.textContent = 'Explicação: '+q.exp; box.appendChild(exp);
+        // Desabilitar opções
+        box.querySelectorAll('button.btn').forEach(bb=> bb.disabled = true);
+      });
+      box.appendChild(b);
+    });
+    $('#quiz-summary').textContent = `Pontuação: ${state.quizScore}`;
+    $('#quiz-next').classList.remove('hidden');
+    $('#to-nrs').classList.add('hidden');
+  }
+  $('#quiz-next').addEventListener('click', ()=>{ ensureAudio(); beep(); state.quizIndex++; renderQuiz(); });
+  $('#quiz-reset').addEventListener('click', ()=>{ ensureAudio(); beep(); state.quizIndex=0; state.quizScore=0; renderQuiz(); });
+  renderQuiz();
+  $('#to-nrs').addEventListener('click', ()=>{ ensureAudio(); beep(); show('sec-nrs'); });
+
+  // ===== NRs =====
+  const NRS = [
+    {nr:'NR-1', url:'https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao/seguranca-e-saude-no-trabalho/normas-regulamentadoras/nr-1', txt:'Disposições gerais e Gerenciamento de Riscos Ocupacionais (GRO).'},
+    {nr:'NR-5', url:'https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao/seguranca-e-saude-no-trabalho/normas-regulamentadoras/nr-5', txt:'CIPA: participação dos trabalhadores na prevenção.'},
+    {nr:'NR-6', url:'https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao/seguranca-e-saude-no-trabalho/normas-regulamentadoras/nr-6', txt:'EPI: requisitos, fornecimento e responsabilidades.'},
+    {nr:'NR-7', url:'https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao/seguranca-e-saude-no-trabalho/normas-regulamentadoras/nr-7', txt:'PCMSO: monitoramento da saúde ocupacional.'},
+    {nr:'NR-9', url:'https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao/seguranca-e-saude-no-trabalho/normas-regulamentadoras/nr-9', txt:'Avaliação de riscos ambientais e controle.'},
+    {nr:'NR-10', url:'https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao/seguranca-e-saude-no-trabalho/normas-regulamentadoras/nr-10', txt:'Segurança em instalações e serviços em eletricidade.'},
+    {nr:'NR-12', url:'https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao/seguranca-e-saude-no-trabalho/normas-regulamentadoras/nr-12', txt:'Segurança no trabalho em máquinas e equipamentos.'},
+    {nr:'NR-15', url:'https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao/seguranca-e-saude-no-trabalho/normas-regulamentadoras/nr-15', txt:'Atividades e operações insalubres.'},
+    {nr:'NR-17', url:'https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao/seguranca-e-saude-no-trabalho/normas-regulamentadoras/nr-17', txt:'Ergonomia: adaptação do trabalho ao ser humano.'},
+    {nr:'NR-23', url:'https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao/seguranca-e-saude-no-trabalho/normas-regulamentadoras/nr-23', txt:'Proteção contra incêndios: saídas e combate.'},
+    {nr:'NR-32', url:'https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao/seguranca-e-saude-no-trabalho/normas-regulamentadoras/nr-32', txt:'Segurança e saúde em serviços de saúde.'},
+    {nr:'NR-35', url:'https://www.gov.br/trabalho-e-emprego/pt-br/assuntos/inspecao/seguranca-e-saude-no-trabalho/normas-regulamentadoras/nr-35', txt:'Trabalho em altura: requisitos e responsabilidades.'}
+  ];
+  const nrList = $('#nr-list'); NRS.forEach(item=>{ const li=document.createElement('li'); li.innerHTML = `<a target="_blank" rel="noopener" href="${item.url}">${item.nr}</a> — ${item.txt}`; nrList.appendChild(li); });
+  $('#to-saude').addEventListener('click', ()=>{ ensureAudio(); beep(); show('sec-saude'); });
+  $('#to-dicas').addEventListener('click', ()=>{ ensureAudio(); beep(); show('sec-dicas'); });
+
+  // Inicializa áudio no primeiro gesto
+  window.addEventListener('pointerdown', ()=> ensureAudio(), {once:true});
+</script>
+</body>
+</html>
